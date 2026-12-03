@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { imageUrl } from "#lib/assets.js";
   import { markText, type Drawing, type Mark } from "#lib/words.js";
 
   /** A run of the text as the screen draws it: the characters, and its mark when it is one. */
@@ -97,7 +98,7 @@
             ? piece.mark.emoji
             : undefined}
           >{#if piece.mark.image !== undefined}<img
-              src={piece.mark.image}
+              src={imageUrl(piece.mark.image)}
               alt=""
             />{/if}{piece.text}</span
         >{:else}{piece.text}{/if}{/each}<span class="caret"></span>

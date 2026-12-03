@@ -12,3 +12,12 @@ import type { AssetPath } from "$app/types";
 export function assetUrl(path: string): string {
   return asset(path as AssetPath);
 }
+
+/**
+ * The URL a word's drawing points at. A picture the parent gave the word is
+ * already a data URL and is drawn as it stands; a picture the app ships is a
+ * path under `static/`, resolved against the base the app is served from.
+ */
+export function imageUrl(image: string): string {
+  return image.startsWith("data:") ? image : assetUrl(image);
+}
