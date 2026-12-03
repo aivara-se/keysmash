@@ -25,7 +25,7 @@ const SEEDED = "seeded";
  * older version is re-seeded on its next load, which discards its edits to the
  * built-in words; the parent's own pack is kept either way.
  */
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 /** The store as the rest of the app uses it. */
 interface Store {
