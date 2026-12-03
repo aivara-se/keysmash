@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   COLORS,
@@ -101,9 +101,19 @@ describe("the built-in packs", () => {
     expect(packs.find((pack) => pack.id === CUSTOM_PACK_ID)?.words).toEqual([]);
   });
 
-  test("carry no picture: pictures are the parent's own and stay on the device", () => {
+  test("carry a picture only from a file that ships with the app", () => {
+    /**
+     * A shipped picture is a path under `static/`, drawn without a request
+     * leaving the device. A picture off the parent's device is a data URL and
+     * belongs to My words only; a built-in pack holds neither a data URL nor a
+     * path the build does not hold.
+     */
     for (const pack of packs) {
-      for (const entry of pack.words) expect(entry.image).toBeUndefined();
+      for (const entry of pack.words) {
+        if (entry.image === undefined) continue;
+        expect(entry.image.startsWith("data:")).toBe(false);
+        expect(existsSync(join(DIR, "..", entry.image))).toBe(true);
+      }
     }
   });
 
