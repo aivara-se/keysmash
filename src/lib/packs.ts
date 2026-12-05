@@ -148,7 +148,15 @@ export function addWord(
   return {
     error: null,
     packs: packs.map((pack) =>
-      pack.id === packId ? { ...pack, words: [...pack.words, { word }] } : pack,
+      pack.id === packId
+        ? {
+            ...pack,
+            words: [
+              ...pack.words,
+              { word, ...(COLORS.includes(word) ? { color: word } : {}) },
+            ],
+          }
+        : pack,
     ),
   };
 }
