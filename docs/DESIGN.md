@@ -1,6 +1,6 @@
 # Design System
 
-The interface is one flat white surface with black ink. A word's colour is the one it names, else the one its emoji names, else the ink.
+The interface is one flat white surface with black ink. A word the pack ships may carry a colour of its own. A word a parent types takes the colour of its own name if the palette holds it, otherwise the colour its emoji names, otherwise the plain ink.
 
 ## Colours
 

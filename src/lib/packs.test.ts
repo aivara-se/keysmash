@@ -231,6 +231,23 @@ describe("adding a word", () => {
     expect(addWord(packs, ENGLISH, "cat").error).toBe("Already in English.");
   });
 
+  test("gives a word that names a palette colour that colour", () => {
+    for (const word of ["amber", "teal", "sky", "indigo", "violet", "slate"]) {
+      const added = addWord(packs, CUSTOM_PACK_ID, word).packs;
+      expect(wordIn(added, CUSTOM_PACK_ID, word)).toEqual({
+        word,
+        color: word,
+      });
+      expect(wordsFor("", added).get(word)?.color).toBe(word);
+    }
+  });
+
+  test("gives a word that names no palette colour no colour", () => {
+    const added = addWord(packs, CUSTOM_PACK_ID, "digger").packs;
+    expect(wordIn(added, CUSTOM_PACK_ID, "digger")).toEqual({ word: "digger" });
+    expect(wordsFor("", added).get("digger")?.color).toBeUndefined();
+  });
+
   test("handles every other pack the same object, so only one is written back", () => {
     const result = addWord(packs, CUSTOM_PACK_ID, "doggy");
     for (const pack of result.packs) {
@@ -256,6 +273,12 @@ describe("editing a word", () => {
     expect(
       wordIn(setEmoji(packs, ENGLISH, "cat", "   "), ENGLISH, "cat"),
     ).toEqual({ word: "cat" });
+  });
+
+  test("keeps the colour a word already carries when it gains an emoji", () => {
+    const added = addWord(packs, CUSTOM_PACK_ID, "amber").packs;
+    const drawn = wordsFor("", setEmoji(added, CUSTOM_PACK_ID, "amber", "🟥"));
+    expect(drawn.get("amber")).toEqual({ emoji: "🟥", color: "amber" });
   });
 
   test("gives it a picture, and takes it away again", () => {
