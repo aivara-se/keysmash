@@ -1,0 +1,26 @@
+version: 2
+
+# `bun.lock` is the only lockfile here, and Dependabot reads it at the `bun`
+# ecosystem. Every dependency is a devDependency of one workspace.
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    open-pull-requests-limit: 5
+    groups:
+      svelte:
+        patterns:
+          - svelte
+          - "@sveltejs/*"
+      tooling:
+        patterns:
+          - typescript
+          - vite
+          - svelte-check
+          - "@types/*"
+    commit-message:
+      prefix: chore
