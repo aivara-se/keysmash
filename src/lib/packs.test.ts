@@ -247,19 +247,6 @@ describe("adding a word", () => {
     expect(wordIn(added, CUSTOM_PACK_ID, "digger")).toEqual({ word: "digger" });
     expect(wordsFor("", added).get("digger")?.color).toBeUndefined();
   });
-
-  test("handles every other pack the same object, so only one is written back", () => {
-    const result = addWord(packs, CUSTOM_PACK_ID, "doggy");
-    for (const pack of result.packs) {
-      const kept = packs.find((candidate) => candidate.id === pack.id);
-      expect(kept).toBeDefined();
-      if (pack.id === CUSTOM_PACK_ID) {
-        expect(kept).not.toBe(pack);
-        continue;
-      }
-      expect(kept).toBe(pack);
-    }
-  });
 });
 
 describe("editing a word", () => {
@@ -297,5 +284,35 @@ describe("editing a word", () => {
     expect(next.find((pack) => pack.id === ENGLISH)?.words.length).toBe(
       (packs.find((pack) => pack.id === ENGLISH)?.words.length ?? 0) - 1,
     );
+  });
+});
+
+describe("every mutator", () => {
+  test("handles every other pack the same object, so only one is written back", () => {
+    // The rule is every exported mutator's, not addWord's alone: the page writes
+    // back each pack whose object changed (`applyPacks` compares
+    // `before.get(pack.id) === pack` at Keysmash.svelte:124), so a mutator that
+    // copies every pack rewrites the 18,862-byte English pack on every
+    // keystroke and every answer still passes.
+    const start = addWord(packs, CUSTOM_PACK_ID, "doggy").packs;
+    const mutations: [string, readonly Pack[]][] = [
+      ["addWord", addWord(start, CUSTOM_PACK_ID, "digger").packs],
+      ["removeWord", removeWord(start, CUSTOM_PACK_ID, "doggy")],
+      ["setEmoji", setEmoji(start, CUSTOM_PACK_ID, "doggy", "🐕")],
+      ["setImage", setImage(start, CUSTOM_PACK_ID, "doggy", "dog.png")],
+      ["clearImage", clearImage(start, CUSTOM_PACK_ID, "doggy")],
+    ];
+    for (const [name, result] of mutations) {
+      for (const pack of result) {
+        const kept = start.find((candidate) => candidate.id === pack.id);
+        expect(kept).toBeDefined();
+        if (pack.id === CUSTOM_PACK_ID) {
+          expect(kept).not.toBe(pack);
+          continue;
+        }
+        // The name rides in the assertion so a failure says which mutator broke it.
+        expect({ name, same: kept === pack }).toEqual({ name, same: true });
+      }
+    }
   });
 });

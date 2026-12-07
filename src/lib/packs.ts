@@ -110,7 +110,9 @@ export function wordsFor(
 
 /**
  * Rebuilds one pack's words; every other pack comes back by identity, because
- * the settings page compares a pack by reference before writing it back.
+ * `applyPacks` skips a pack whose object did not change
+ * (`before.get(pack.id) === pack`, Keysmash.svelte:124) before writing it back,
+ * so a copy here rewrites the whole English pack on every keystroke.
  */
 function withWords(
   packs: readonly Pack[],
