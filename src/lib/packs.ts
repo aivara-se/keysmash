@@ -108,6 +108,20 @@ export function wordsFor(
   return words;
 }
 
+/**
+ * Rebuilds one pack's words; every other pack comes back by identity, because
+ * the settings page compares a pack by reference before writing it back.
+ */
+function withWords(
+  packs: readonly Pack[],
+  packId: string,
+  change: (words: Word[]) => Word[],
+): Pack[] {
+  return packs.map((pack) =>
+    pack.id === packId ? { ...pack, words: change(pack.words) } : pack,
+  );
+}
+
 /** Replaces one word of one pack, leaving every other pack as it was. */
 function editWord(
   packs: readonly Pack[],
@@ -115,15 +129,9 @@ function editWord(
   word: string,
   change: (entry: Word) => Word,
 ): Pack[] {
-  return packs.map((pack) => {
-    if (pack.id !== packId) return pack;
-    return {
-      ...pack,
-      words: pack.words.map((entry) =>
-        entry.word === word ? change(entry) : entry,
-      ),
-    };
-  });
+  return withWords(packs, packId, (words) =>
+    words.map((entry) => (entry.word === word ? change(entry) : entry)),
+  );
 }
 
 /**
@@ -147,17 +155,10 @@ export function addWord(
   }
   return {
     error: null,
-    packs: packs.map((pack) =>
-      pack.id === packId
-        ? {
-            ...pack,
-            words: [
-              ...pack.words,
-              { word, ...(COLORS.includes(word) ? { color: word } : {}) },
-            ],
-          }
-        : pack,
-    ),
+    packs: withWords(packs, packId, (words) => [
+      ...words,
+      { word, ...(COLORS.includes(word) ? { color: word } : {}) },
+    ]),
   };
 }
 
@@ -167,13 +168,9 @@ export function removeWord(
   packId: string,
   word: string,
 ): Pack[] {
-  return packs.map((pack) => {
-    if (pack.id !== packId) return pack;
-    return {
-      ...pack,
-      words: pack.words.filter((entry) => entry.word !== word),
-    };
-  });
+  return withWords(packs, packId, (words) =>
+    words.filter((entry) => entry.word !== word),
+  );
 }
 
 /** Sets a word's emoji, or takes it away when the parent leaves the field empty. */
